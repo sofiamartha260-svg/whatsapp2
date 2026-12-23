@@ -1,0 +1,94 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhatsApp</title><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#0b141a;color:#e9edef}
+.page{display:none;height:100vh;padding-bottom:65px;overflow:auto}.page.on{display:block}
+header{padding:16px;background:#111b21;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:23px;color:#25d366}.icons{font-size:21px;letter-spacing:16px}
+.search{margin:10px 14px;background:#1f2c34;border-radius:25px;padding:11px 16px;color:#8696a0}
+.search input{background:none;border:0;color:#fff;outline:0;width:85%}
+.chips{display:flex;gap:8px;padding:0 14px 10px}.chips span{background:#1f2c34;padding:7px 14px;border-radius:18px;font-size:14px}
+.chips .a{background:#0a332c;color:#25d366}
+.row{display:flex;gap:13px;padding:12px 15px;align-items:center;cursor:pointer}.row:active{background:#1f2c34}
+.pic{width:50px;height:50px;border-radius:50%;background:#2a3942;display:grid;place-items:center;font-size:25px;flex:none}
+.mid{flex:1;min-width:0}.mid b{font-size:17px}.mid p{color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;font-size:14px}
+.time{text-align:right;color:#8696a0;font-size:12px}.badge{background:#25d366;color:#000;border-radius:50%;padding:2px 7px;font-weight:bold;display:inline-block;margin-top:5px}
+.green{color:#25d366!important}.tick{color:#53bdeb}
+nav{position:fixed;bottom:0;left:0;right:0;height:65px;background:#111b21;display:flex;z-index:5}
+nav button{flex:1;background:none;border:0;color:#8696a0;font-size:12px}nav button b{display:block;font-size:23px;color:#e9edef}
+#chat{display:none;position:fixed;inset:0;background:#0b141a;z-index:10;flex-direction:column}
+#chatHead{background:#1f2c34;padding:10px;display:flex;gap:10px;align-items:center}
+#msgs{flex:1;overflow:auto;padding:15px;background:#0b141a}
+.msg{max-width:78%;width:fit-content;background:#1f2c34;padding:9px 12px;border-radius:10px;margin:7px 0;line-height:1.35}
+.me{background:#005c4b;margin-left:auto}.msg small{display:block;text-align:right;color:#aebac1;font-size:11px;margin-top:3px}
+.msg img{max-width:230px;border-radius:8px}
+#emoji{display:none;background:#111b21;padding:12px;font-size:27px;letter-spacing:8px}
+.sendbar{display:flex;gap:7px;padding:8px;align-items:center}
+.box{flex:1;background:#1f2c34;border-radius:25px;display:flex;align-items:center;padding:0 12px}
+.box input{flex:1;background:none;border:0;color:#fff;padding:14px 8px;outline:0;font-size:16px}
+.round{width:48px;height:48px;border-radius:50%;border:0;background:#25d366;font-size:21px;flex:none}
+h3{padding:16px 15px 5px}.status{display:flex;gap:15px;padding:14px;overflow:auto;text-align:center;font-size:12px}
+.ring{width:62px;height:62px;border-radius:50%;border:3px solid #25d366;display:grid;place-items:center;font-size:30px;background:#2a3942;margin-bottom:5px}
+.set{padding:15px}.set .row{padding-left:0}
+</style></head><body>
+
+<section id="chats" class="page on">
+<header><h1>WhatsApp</h1><div class="icons">📷 ⋮</div></header>
+<div class="search">⌕ <input id="find" placeholder="Ask Meta AI or Search" oninput="filterChats()"></div>
+<div class="chips"><span class="a">All</span><span>Unread</span><span>Favourites</span><span>Groups</span></div>
+<div class="row"><div class="pic">📥</div><div class="mid"><b>Archived</b></div><span class="green">3</span></div>
+<div id="list"></div></section>
+
+<section id="updates" class="page"><header><h1 style="color:#fff">Updates</h1><div class="icons">⌕ ⋮</div></header>
+<h3>Status</h3><div class="status" id="status"></div><h3>Channels</h3><div id="channels"></div></section>
+
+<section id="comm" class="page"><header><h1 style="color:#fff">Communities</h1><div class="icons">⋮</div></header>
+<div class="row"><div class="pic" style="background:#25d366">👥</div><div class="mid"><b>New community</b></div></div>
+<div class="row"><div class="pic">🏫</div><div class="mid"><b>Kelvick Family</b><p>Welcome everybody 🔥</p></div></div></section>
+
+<section id="settings" class="page"><header><h1 style="color:#fff">Settings</h1><div class="icons">⌕</div></header>
+<div class="row"><div class="pic">😎</div><div class="mid"><b>Kelvin Favour</b><p>Hey there! I am using WhatsApp.</p></div></div>
+<div class="set" id="setList"></div></section>
+
+<div id="chat"><div id="chatHead"><span style="font-size:25px" onclick="closeChat()">‹</span>
+<div class="pic" style="width:42px;height:42px">😊</div>
+<div class="mid"><b id="cname"></b><p id="online">online</p></div><div class="icons">⋮</div></div>
+<div id="msgs"></div>
+<div id="emoji">😂 ❤️ 🔥 😍 🙏 👍 😭 🎉</div>
+<div class="sendbar"><div class="box"><span onclick="emoji.style.display=emoji.style.display=='block'?'none':'block'">😊</span>
+<input id="txt" placeholder="Message" oninput="mic.textContent=this.value?'➤':'🎤'">
+<span onclick="file.click()">📎</span>&nbsp;<span>📷</span></div>
+<button class="round" id="mic" onclick="sendOrVoice()">🎤</button></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<nav><button onclick="show('chats')"><b>💬</b>Chats</button>
+<button onclick="show('updates')"><b>◎</b>Updates</button>
+<button onclick="show('comm')"><b>👥</b>Communities</button>
+<button onclick="show('settings')"><b>⚙️</b>Settings</button></nav>
+
+<script>
+let people=[["Sofia ❤️","Hello oga 👋","7:45 pm",2,"😍"],["Mummy","God bless you 🙏","7:30 pm",1,"👩"],
+["Kelvick Group","Emeka: New update don land 🔥","6:58 pm",9,"👥"],["Blessing","😂😂😂","6:20 pm",0,"😊"],
+["Emeka","I don send am ✓✓","5:41 pm",0,"🧑"],["Aisha","typing...","5:10 pm",3,"👧"],
+["Pastor John","Amen 🙏","4:02 pm",0,"⛪"],["Football Fans ⚽","Goal!!! 🔥","3:15 pm",12,"⚽"]];
+people.forEach(p=>list.innerHTML+=`<div class="row chatrow" onclick="openChat('${p[0]}')">
+<div class="pic">${p[4]}</div><div class="mid"><b>${p[0]}</b><p>${p[1]}</p></div>
+<div class="time"><span class="${p[3]?'green':''}">${p[2]}</span><br>${p[3]?`<span class="badge">${p[3]}</span>`:''}</div></div>`);
+["My status","Sofia","Mummy","Emeka","Aisha"].forEach((s,i)=>status.innerHTML+=`<div><div class="ring">${i?'😊':'➕'}</div>${s}</div>`);
+["Kelvick News","Football Daily","Gospel Music"].forEach(c=>channels.innerHTML+=`<div class="row"><div class="pic">📢</div><div class="mid"><b>${c}</b><p>Tap to view channel</p></div><span class="green">Follow</span></div>`);
+[["🔑","Account","Privacy, security, change number"],["🔒","Privacy","Block contacts, disappearing messages"],
+["💬","Chats","Theme, wallpapers, chat history"],["🔔","Notifications","Message, group tones"],
+["💾","Storage and data","Network usage, auto-download"],["❓","Help","Help centre, contact us"]]
+.forEach(s=>setList.innerHTML+=`<div class="row"><div class="pic" style="background:none">${s[0]}</div><div class="mid"><b>${s[1]}</b><p>${s[2]}</p></div></div>`);
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on')}
+function filterChats(){document.querySelectorAll('.chatrow').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(find.value.toLowerCase())?'flex':'none')}
+function openChat(n){cname.textContent=n;chat.style.display='flex';
+msgs.innerHTML=`<div class="msg">Hello oga 👋<small>7:40 pm</small></div><div class="msg me">How far? 🔥<small>7:41 pm <span class="tick">✓✓</span></small></div>`}
+function closeChat(){chat.style.display='none'}
+function addMsg(h,me){msgs.innerHTML+=`<div class="msg ${me?'me':''}">${h}<small>${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} ${me?'<span class="tick">✓✓</span>':''}</small></div>`;msgs.scrollTop=msgs.scrollHeight}
+function sendOrVoice(){if(txt.value){addMsg(txt.value,1);txt.value='';mic.textContent='🎤';
+online.textContent='typing...';setTimeout(()=>{online.textContent='online';addMsg('I don see am oga 😂🔥')},1400)}
+else addMsg('🎤 ▶︎ ━━━━━━━ 0:07',1)}
+emoji.onclick=e=>{txt.value+=e.target.textContent.trim();mic.textContent='➤'};
+file.onchange=()=>{if(file.files[0])addMsg(`<img src="${URL.createObjectURL(file.files[0])}">`,1)};
+txt.onkeydown=e=>{if(e.key=='Enter')sendOrVoice()};
+</script></body></html>
