@@ -9,7 +9,7 @@ header h1{font-size:23px;color:#25d366}.icons{font-size:21px;letter-spacing:14px
 .chips{display:flex;gap:8px;padding:0 14px 10px}.chips span{background:#1f2c34;padding:7px 14px;border-radius:18px;font-size:14px;cursor:pointer}
 .chips .a{background:#0a332c;color:#25d366}
 .row{display:flex;gap:13px;padding:12px 15px;align-items:center;cursor:pointer}.row:active{background:#1f2c34}
-.pic{width:50px;height:50px;border-radius:50%;background:#2a3942;display:grid;place-items:center;font-size:25px;flex:none}
+.pic{width:50px;height:50px;border-radius:50%;background:#2a3942;display:grid;place-items:center;font-size:25px;flex:none;overflow:hidden}
 .mid{flex:1;min-width:0}.mid b{font-size:17px}.mid p{color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;font-size:14px}
 .time{text-align:right;color:#8696a0;font-size:12px}.badge{background:#25d366;color:#000;border-radius:50%;padding:2px 7px;font-weight:bold;display:inline-block;margin-top:5px}
 .green{color:#25d366!important}.tick{color:#53bdeb}
@@ -25,15 +25,15 @@ nav button{flex:1;background:none;border:0;color:#8696a0;font-size:12px;cursor:p
 .msg{max-width:78%;width:fit-content;background:#1f2c34;padding:9px 12px;border-radius:10px;margin:7px 0;line-height:1.35;cursor:pointer;word-break:break-word}
 .me{background:#005c4b;margin-left:auto}.msg small{display:block;text-align:right;color:#aebac1;font-size:11px;margin-top:3px}
 .msg img{max-width:230px;border-radius:8px;display:block}
-#emojiBar{display:none;background:#111b21;padding:12px;font-size:27px;letter-spacing:8px}
-#emojiBar span{cursor:pointer}
+#emojiBar{display:none;background:#111b21;padding:12px;font-size:27px;letter-spacing:8px}#emojiBar span{cursor:pointer}
 .sendbar{display:flex;gap:7px;padding:8px;align-items:center}
 .box{flex:1;background:#1f2c34;border-radius:25px;display:flex;align-items:center;padding:0 12px;gap:9px}
 .box input{flex:1;background:none;border:0;color:#fff;padding:14px 4px;outline:0;font-size:16px;min-width:0}
 .box span{cursor:pointer;font-size:20px}
 .round{width:48px;height:48px;border-radius:50%;border:0;background:#25d366;font-size:21px;flex:none;cursor:pointer}
 h3{padding:16px 15px 5px}.statusRow{display:flex;gap:15px;padding:14px;overflow:auto;text-align:center;font-size:12px}
-.ring{width:62px;height:62px;border-radius:50%;border:3px solid #25d366;display:grid;place-items:center;font-size:30px;background:#2a3942;margin-bottom:5px;cursor:pointer}
+.ring{width:62px;height:62px;border-radius:50%;border:3px solid #25d366;display:grid;place-items:center;font-size:30px;background:#2a3942;margin-bottom:5px;cursor:pointer;overflow:hidden}
+.ring img{width:100%;height:100%;object-fit:cover}
 #toastBox{display:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2a3942;color:#fff;padding:12px 18px;border-radius:22px;z-index:50;white-space:nowrap}
 #sheetBody{overflow:auto;padding:10px 0}.tog{width:48px;height:27px;border-radius:20px;background:#25d366;border:0;cursor:pointer;flex:none}
 </style></head><body>
@@ -76,8 +76,7 @@ h3{padding:16px 15px 5px}.statusRow{display:flex;gap:15px;padding:14px;overflow:
 <div class="pic" style="width:42px;height:42px;cursor:pointer" onclick="contactInfo()">😊</div>
 <div class="mid" onclick="contactInfo()"><b id="chatName"></b><p id="onlineText">online</p></div>
 <div class="icons"><span onclick="toast('Video call starting...')">📹</span><span onclick="toast('Voice call starting...')">📞</span><span onclick="chatMenu()">⋮</span></div></div>
-<div id="msgs"></div>
-<div id="emojiBar"></div>
+<div id="msgs"></div><div id="emojiBar"></div>
 <div class="sendbar"><div class="box"><span onclick="toggleEmoji()">😊</span>
 <input id="txtInput" placeholder="Message" oninput="micBtn.textContent=this.value?'➤':'🎤'">
 <span onclick="attachMenu()">📎</span><span onclick="pickFile()">📷</span></div>
@@ -113,7 +112,9 @@ function chip(el,c){document.querySelectorAll('.chips span').forEach(s=>s.classL
 document.querySelectorAll('.chatrow').forEach(r=>r.style.display=
 (c=='All'||(c=='Unread'&&+r.dataset.unread>0)||(c=='Favourites'&&r.dataset.type=='fav')||(c=='Groups'&&r.dataset.type=='group'))?'flex':'none')}
 $('statusRow').innerHTML=["My status","Sofia","Mummy","Emeka","Aisha"].map((s,i)=>
-`<div onclick="viewStatus('${s}')"><div class="ring">${i?'😊':'➕'}</div>${s}</div>`).join('');
+`<div onclick="viewStatus('${s}')"><div class="ring" ${i?'':'id="myRing"'}>${i?'😊':'➕'}</div>${s}</div>`).join('');
+let savedStatus=localStorage.getItem('myStatus');
+if(savedStatus)$('myRing').innerHTML=`<img src="${savedStatus}">`;
 $('channelList').innerHTML=["Kelvick News","Football Daily","Gospel Music"].map(c=>
 `<div class="row" onclick="openChat('${c}')"><div class="pic">📢</div><div class="mid"><b>${c}</b><p>Tap to view channel</p></div>
 <span class="green" onclick="event.stopPropagation();this.textContent=this.textContent=='Follow'?'Following ✓':'Follow'">Follow</span></div>`).join('');
@@ -136,7 +137,11 @@ function contactInfo(){let n=$('chatName').textContent,p=people.find(x=>x[0]==n)
 openSheet('Contact info',`<div style="text-align:center;padding:25px"><div class="pic" style="width:95px;height:95px;margin:auto;font-size:45px">😊</div>
 <h2 style="margin:12px">${n}</h2><p style="color:#8696a0">${p[1]||''} ${p[2]||''}</p></div>`+
 menuItems(['Media, links and docs','Starred messages','Mute notifications','Block','Report']))}
-function viewStatus(s){if(s=='My status'){pickFile();return}
+function viewStatus(s){
+if(s=='My status'){let img=localStorage.getItem('myStatus');
+if(img)openSheet('My status',`<img src="${img}" style="width:100%;height:80vh;object-fit:cover">
+<div class="row" onclick="closeSheet();pickFile()"><div class="mid"><b>➕ Post new status</b></div></div>`);
+else pickFile();return}
 openSheet(s,`<div style="height:70vh;display:grid;place-items:center;font-size:90px;background:#123">😊</div>
 <div style="padding:15px"><input class="inp" placeholder="Reply to ${s}..." onkeydown="if(event.key=='Enter'){toast('Reply sent ✓');closeSheet()}"></div>`)}
 function settingPage(t){openSheet(t,['Option 1','Option 2','Option 3'].map(o=>
@@ -169,8 +174,13 @@ else addMsg('🎤 ▶︎ ━━━━━━━ 0:07',1)}
 function toggleEmoji(){let e=$('emojiBar');e.style.display=e.style.display=='block'?'none':'block'}
 function addEmoji(e){txtInput.value+=e;micBtn.textContent='➤';txtInput.focus()}
 function pickFile(){$('fileInput').click()}
-$('fileInput').onchange=function(){if(!this.files[0])return;let url=URL.createObjectURL(this.files[0]);
-if($('chatPage').style.display=='flex')addMsg(`<img src="${url}">`,1);else toast('Picture selected ✓')};
+$('fileInput').onchange=function(){if(!this.files[0])return;
+let reader=new FileReader();
+reader.onload=function(){let url=reader.result;
+if($('chatPage').style.display=='flex')addMsg(`<img src="${url}">`,1);
+else{try{localStorage.setItem('myStatus',url)}catch(e){}
+$('myRing').innerHTML=`<img src="${url}">`;showPage('updatesPage');toast('Status posted ✓')}};
+reader.readAsDataURL(this.files[0]);this.value=''};
 txtInput.onkeydown=e=>{if(e.key=='Enter')sendOrVoice()};
 function doLogin(){let n=$('myName').value.trim(),u=$('myUser').value.trim(),num=$('myNum').value.trim();
 if(!n||!u||!num){alert('Fill name, username and number');return}
